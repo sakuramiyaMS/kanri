@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>みくしき ボーダー管理 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-grad: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 50%, #ede9fe 100%);
+    --card-bg: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(255, 255, 255, 0.85);
+    --lavender: #8b5cf6;
+    --lavender-dark: #6d28d9;
+    --lavender-soft: #ede9fe;
+    --sakura: #ec4899;
+    --sakura-soft: #fce7f3;
+    --pink-gold: #d4a373;
+    --text-main: #3b2d4a;
+    --text-sub: #7a6b8a;
+    --danger: #e11d48;
+    --success: #059669;
+    --shadow: 0 8px 24px rgba(139, 92, 246, 0.12);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 90px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 透かし桜デコレーション */
+  .bg-petal {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.25;
+    font-size: 28px;
+    user-select: none;
+  }
+  .p1 { top: 4%; left: 6%; transform: rotate(-15deg); font-size: 36px; }
+  .p2 { top: 18%; right: 8%; transform: rotate(25deg); font-size: 24px; }
+  .p3 { bottom: 15%; left: 10%; transform: rotate(40deg); font-size: 32px; }
+  .p4 { bottom: 25%; right: 5%; transform: rotate(-20deg); font-size: 40px; }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ヘッダー */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 4px 2px;
+  }
+  .app-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-title h1 {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--lavender-dark), var(--sakura));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .app-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--text-sub);
+    display: block;
+  }
+  .icon-btn {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(139, 92, 246, 0.08);
+    color: var(--lavender-dark);
+  }
+
+  /* すりガラスカード共通 */
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  /* サマリーカード */
+  .summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .rank-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+  .rank-display {
+    font-family: 'Cinzel', serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--lavender-dark), var(--sakura));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .score-fraction {
+    text-align: right;
+  }
+  .score-num {
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+  }
+  .score-denom {
+    font-size: 15px;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+  .need-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--lavender-dark);
+    margin-bottom: 10px;
+  }
+
+  /* プログレスバー */
+  .progress-wrap {
+    margin-bottom: 14px;
+  }
+  .progress-bar-bg {
+    height: 12px;
+    background: rgba(139, 92, 246, 0.14);
+    border-radius: 999px;
+    position: relative;
+    overflow: visible;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #a78bfa, #f472b6);
+    transition: width 0.4s ease;
+    max-width: 100%;
+  }
+  .marker-keep {
+    position: absolute;
+    top: -3px;
+    width: 3px;
+    height: 18px;
+    background: var(--lavender-dark);
+    border-radius: 2px;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-sub);
+    margin-top: 5px;
+    font-weight: 700;
+  }
+
+  /* ピルバッジ群 */
+  .badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .pill {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pill.pink {
+    background: var(--sakura-soft);
+    border-color: rgba(236, 72, 153, 0.25);
+    color: #be185d;
+  }
+  .pill.lavender {
+    background: var(--lavender-soft);
+    border-color: rgba(139, 92, 246, 0.25);
+    color: var(--lavender-dark);
+  }
+  .today-status {
+    border-top: 1px dashed rgba(139, 92, 246, 0.25);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* タブナビゲーション */
+  .tab-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(10px);
+    padding: 5px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--card-border);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 4px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--lavender), var(--sakura));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+  }
+
+  .tab-pane {
+    display: none;
+  }
+  .tab-pane.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 記録モード切り替え */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(139, 92, 246, 0.1);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 8px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--sakura);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  /* フォーム */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+  label {
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .lbl-p2 { color: #d97706; }
+  .lbl-p4 { color: #0284c7; }
+  .lbl-p6 { color: #db2777; }
+  .lbl-ans { color: #059669; }
+  .lbl-now { color: var(--lavender-dark); }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  input[type="number"], input[type="date"], input[type="text"], select {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid rgba(139, 92, 246, 0.22);
+    border-radius: 12px;
+    padding: 10px 30px 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="date"], input[type="text"], select {
+    padding-right: 12px;
+  }
+  input:focus, select:focus {
+    border-color: var(--sakura);
+  }
+  .unit {
+    position: absolute;
+    right: 10px;
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  /* リアルタイム判定プレビュー */
+  .live-preview {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+    border: 1px dashed rgba(236, 72, 153, 0.35);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .preview-badge {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--sakura);
+  }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--lavender), var(--sakura));
+    box-shadow: 0 6px 16px rgba(236, 72, 153, 0.28);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .submit-btn:active {
+    transform: scale(0.98);
+  }
+  .submit-btn.draft {
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+  }
+  .helper-note {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-sub);
+    margin-top: 6px;
+  }
+
+  /* スキパボタン */
+  .skip-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+  }
+  .skip-btn {
+    background: var(--lavender-soft);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    color: var(--lavender-dark);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* 比較タブ */
+  .comp-card {
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(139, 92, 246, 0.15);
+  }
+  .comp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .tag-p2 { background: #f59e0b; }
+  .tag-p4 { background: #0ea5e9; }
+  .tag-p6 { background: #ec4899; }
+  .tag-ans { background: #10b981; }
+  .tag-p1 { background: #8b5cf6; }
+  .tag-skip { background: #94a3b8; }
+
+  .comp-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .comp-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+  .diff-up { color: #e11d48; font-weight: 700; }
+  .diff-down { color: #059669; font-weight: 700; }
+
+  /* 履歴リスト */
+  .hist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.12);
+  }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hist-date {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .hist-meta {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .hist-memo {
+    font-size: 11px;
+    color: var(--sakura);
+    margin-top: 2px;
+  }
+  .hist-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .mini-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+  .mini-btn.del { color: var(--danger); }
+
+  /* モーダル（設定） */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(59, 45, 74, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-sub);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-petal p1">🌸</div>
+<div class="bg-petal p2">🌸</div>
+<div class="bg-petal p3">🌸</div>
+<div class="bg-petal p4">🌸</div>
+
+<div class="container">
+  <header>
+    <div class="app-title">
+      <span style="font-size: 24px;">🌸</span>
+      <div>
+        <h1>みくしき ボーダー管理</h1>
+        <span class="app-sub">MIKUSHIKI RANK TRACKER</span>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="openSettings()" title="設定">⚙️</button>
+  </header>
+
+  <!-- 1. サマリーカード -->
+  <div class="glass-card">
+    <div class="summary-top">
+      <div>
+        <div class="rank-label" id="todayDateLabel">2026年12月31日 (木)</div>
+        <div style="font-size:11px; color:var(--text-sub); margin-top:4px;">現在のランク</div>
+        <div class="rank-display" id="displayRank">B1</div>
+      </div>
+      <div class="score-fraction">
+        <div style="font-size:11px; color:var(--text-sub); margin-top:18px;">獲得スコア</div>
+        <span class="score-num" id="displayScore">0</span><span class="score-denom" id="displayDenom">/18</span>
+      </div>
+    </div>
+
+    <div class="need-text" id="needText">あと +12 でキープ・+18 でアップ</div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div>
+        <div class="marker-keep" id="keepMarker" style="left: 66.6%;"></div>
+      </div>
+      <div class="progress-labels">
+        <span>0</span>
+        <span id="keepLabel">+12 キープ</span>
+        <span id="upLabel">+18 アップ</span>
+      </div>
+    </div>
+
+    <div class="badges-row">
+      <span class="pill lavender" id="periodBadge">📅 集計 12/31〜1/6 (あと7日)</span>
+      <span class="pill pink" id="skipBadge">🎫 スキパ 7枚</span>
+      <span class="pill" id="streakBadge">🔥 連続配信 0日</span>
+    </div>
+
+    <div class="today-status">
+      <span id="todayStatusLeft">今日：未記録</span>
+      <span id="todayStatusRight" style="color: var(--sakura);">配信で記録しよう ✨</span>
+    </div>
+  </div>
+
+  <!-- タブナビゲーション -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('record', this)">📝 記録する</button>
+    <button class="tab-btn" onclick="switchTab('compare', this)">📊 ボーダー比較</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">📖 履歴 (<span id="histCount">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: 記録する -->
+  <div id="tab-record" class="tab-pane active">
+    <div class="glass-card">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeDraftBtn" onclick="setRecordMode('draft')">配信中（途中確認）</button>
+        <button class="mode-btn" id="modeFinalBtn" onclick="setRecordMode('final')">確定記録（日締め）</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>📅 日付</label>
+          <input type="date" id="inpDate">
+        </div>
+        <div class="form-group">
+          <label class="lbl-now">✨ 現在の応援ポイント</label>
+          <div class="input-wrap">
+            <input type="number" id="inpCurrent" placeholder="0" oninput="updateLiveCalc()">
+            <span class="unit">pt</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="lbl-p2">+2 ボーダー</label>
+          <div class="input-wrap">
+            <input type="number" id="inpP2" placeholder="未入力" oninput="updateLiveCalc()">
+            <span class="unit">pt</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="lbl-p4">+4 ボーダー</label>
+          <div class="input-wrap">
+            <input type="number" id="inpP4" placeholder="未入力" oninput="updateLiveCalc()">
+            <span class="unit">pt</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="lbl-p6">+6 ボーダー</label>
+          <div class="input-wrap">
+            <input type="number" id="inpP6" placeholder="未入力" oninput="updateLiveCalc()">
+            <span class="unit">pt</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="lbl-ans">🍀 あんすこ基準</label>
+          <div class="input-wrap">
+            <input type="number" id="inpAns" placeholder="未入力" oninput="updateLiveCalc()">
+            <span class="unit">pt</span>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>🗒️ メモ</label>
+          <input type="text" id="inpMemo" placeholder="例：イベント最終日でボーダー高め / 歌枠">
+        </div>
+      </div>
+
+      <!-- リアルタイム判定 -->
+      <div class="live-preview">
+        <div>
+          <div style="font-weight:700;">現在の判定・次の目標</div>
+          <div id="previewNext" style="font-size:11px; color:var(--text-sub); margin-top:2px;">ポイントを入力すると自動計算します</div>
+        </div>
+        <div class="preview-badge" id="previewScore">+1 予定</div>
+      </div>
+
+      <button class="submit-btn draft" id="saveBtn" onclick="saveRecord()">途中経過を保存する</button>
+      <div class="helper-note" id="saveNote">※ 途中経過は合計スコアには加算されません</div>
+    </div>
+
+    <!-- スキップパス使用カード -->
+    <div class="glass-card skip-card">
+      <div>
+        <div style="font-size:13px; font-weight:700;">🎫 スキップパスを使う</div>
+        <div style="font-size:11px; color:var(--text-sub);">お休み日に記録（スコア±0・連続維持）</div>
+      </div>
+      <button class="skip-btn" onclick="recordSkipPass()">スキパ記録</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: ボーダー比較 -->
+  <div id="tab-compare" class="tab-pane">
+    <div class="glass-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:15px;">過去のボーダーと比較</h3>
+        <span style="font-size:11px; color:var(--sakura); font-weight:700;" id="compRankNote">同ランク履歴を比較</span>
+      </div>
+      <p style="font-size:11px; color:var(--text-sub); margin-bottom:12px;" id="compSummaryText">
+        確定記録が増えると、前日比や直近7日平均との差が自動で表示されます。
+      </p>
+      <div id="compareList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 履歴 -->
+  <div id="tab-history" class="tab-pane">
+    <div class="glass-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:15px;">これまでの確定記録</h3>
+        <span style="font-size:11px; color:var(--text-sub);" id="streakSummary">配信日数 0日</span>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    ※ みくしき専用 非公式サポートツールです。<br>
+    実際のランク判定・ボーダーはIRIAMアプリ内の表示をご確認ください。
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 style="font-size:16px;">⚙️ ランク・集計設定</h3>
+      <button class="mini-btn" onclick="closeSettings()">閉じる</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>現在のランク</label>
+        <select id="setRank">
+          <option value="D">D</option>
+          <option value="C1">C1</option>
+          <option value="C2">C2</option>
+          <option value="C3">C3</option>
+          <option value="C4">C4</option>
+          <option value="C5">C5</option>
+          <option value="B1" selected>B1</option>
+          <option value="B2">B2</option>
+          <option value="B3">B3</option>
+          <option value="A1">A1</option>
+          <option value="A2">A2</option>
+          <option value="A3">A3</option>
+          <option value="S1">S1</option>
+          <option value="S2">S2</option>
+          <option value="S3">S3</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>スキパ所持枚数</label>
+        <input type="number" id="setSkip" min="0" max="10" value="7">
+      </div>
+      <div class="form-group">
+        <label>キープ必要スコア</label>
+        <input type="number" id="setKeep" value="12">
+      </div>
+      <div class="form-group">
+        <label>アップ必要スコア</label>
+        <input type="number" id="setUp" value="18">
+      </div>
+      <div class="form-group full">
+        <label>集計開始日（7日間サイクル）</label>
+        <input type="date" id="setPeriodStart">
+      </div>
+      <div class="form-group full">
+        <label>デフォルトのあんすこ基準 (pt)</label>
+        <input type="number" id="setDefaultAns" placeholder="例：9300">
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="saveSettings()" style="margin-bottom:14px;">設定を保存する</button>
+
+    <div style="border-top:1px solid #eee; padding-top:12px;">
+      <div style="font-size:12px; font-weight:700; margin-bottom:8px;">📦 データバックアップ（端末内保存）</div>
+      <div style="display:flex; gap:8px;">
+        <button class="mini-btn" style="flex:1; padding:8px;" onclick="exportData()">JSON書き出し</button>
+        <label class="mini-btn" style="flex:1; padding:8px; text-align:center; cursor:pointer;">
+          JSON読み込み
+          <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'mikushiki_border_v1';
+
+  // 初期データ構造
+  let appData = {
+    settings: {
+      rank: 'B1',
+      keepScore: 12,
+      upScore: 18,
+      skipCards: 7,
+      periodStart: getTodayStr(),
+      defaultAns: ''
+    },
+    draft: null,
+    records: [] // { id, date, rank, current, p2, p4, p6, ans, score, isSkip, memo }
+  };
+
+  let recordMode = 'draft'; // 'draft' or 'final'
+  let editingId = null;
+
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatJpDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    const w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${w})`;
+  }
+
+  function formatShortDate(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+
+  function loadData() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        appData = { ...appData, ...parsed };
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    document.getElementById('inpDate').value = getTodayStr();
+    if (appData.draft && appData.draft.date === getTodayStr()) {
+      fillForm(appData.draft);
+    } else if (appData.settings.defaultAns) {
+      document.getElementById('inpAns').value = appData.settings.defaultAns;
+    }
+    renderAll();
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  }
+
+  function fillForm(item) {
+    document.getElementById('inpDate').value = item.date || getTodayStr();
+    document.getElementById('inpCurrent').value = item.current ?? '';
+    document.getElementById('inpP2').value = item.p2 ?? '';
+    document.getElementById('inpP4').value = item.p4 ?? '';
+    document.getElementById('inpP6').value = item.p6 ?? '';
+    document.getElementById('inpAns').value = item.ans ?? appData.settings.defaultAns ?? '';
+    document.getElementById('inpMemo').value = item.memo || '';
+    updateLiveCalc();
+  }
+
+  // スコア計算ロジック
+  function calcEarnedScore(current, p2, p4, p6, ans) {
+    const c = Number(current) || 0;
+    const v2 = Number(p2) || Infinity;
+    const v4 = Number(p4) || Infinity;
+    const v6 = Number(p6) || Infinity;
+    const va = Number(ans) || Infinity;
+
+    let score = 1;
+    if (c >= v6) score = 6;
+    else if (c >= v4) score = 4;
+    else if (c >= v2 || c >= va) score = 2;
+    return score;
+  }
+
+  function updateLiveCalc() {
+    const c = Number(document.getElementById('inpCurrent').value) || 0;
+    const p2 = Number(document.getElementById('inpP2').value) || 0;
+    const p4 = Number(document.getElementById('inpP4').value) || 0;
+    const p6 = Number(document.getElementById('inpP6').value) || 0;
+    const ans = Number(document.getElementById('inpAns').value) || 0;
+
+    const score = calcEarnedScore(c, p2, p4, p6, ans);
+    document.getElementById('previewScore').textContent = `+${score} 予定`;
+
+    let nextMsg = '達成おめでとう！最高ライン到達 🌸';
+    const candidates = [];
+    if (ans > 0 && c < ans) candidates.push({ label: 'あんすこ(+2)', diff: ans - c });
+    if (p2 > 0 && c < p2) candidates.push({ label: '+2ボーダー', diff: p2 - c });
+    if (p4 > 0 && c < p4) candidates.push({ label: '+4ボーダー', diff: p4 - c });
+    if (p6 > 0 && c < p6) candidates.push({ label: '+6ボーダー', diff: p6 - c });
+
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => a.diff - b.diff);
+      nextMsg = `次の【${candidates[0].label}】まで あと ${candidates[0].diff.toLocaleString()} pt`;
+    } else if (!p2 && !p4 && !p6 && !ans) {
+      nextMsg = 'ボーダーを入力すると残りptがわかります';
+    }
+    document.getElementById('previewNext').textContent = nextMsg;
+  }
+
+  function setRecordMode(mode) {
+    recordMode = mode;
+    document.getElementById('modeDraftBtn').classList.toggle('active', mode === 'draft');
+    document.getElementById('modeFinalBtn').classList.toggle('active', mode === 'final');
+
+    const btn = document.getElementById('saveBtn');
+    const note = document.getElementById('saveNote');
+    if (mode === 'draft') {
+      btn.textContent = '途中経過を保存する';
+      btn.classList.add('draft');
+      note.textContent = '※ 途中経過は合計スコアには加算されません';
+    } else {
+      btn.textContent = editingId ? 'この記録を更新する' : '確定記録として保存する';
+      btn.classList.remove('draft');
+      note.textContent = `※ 現在のランク【${appData.settings.rank}】の確定データとして集計されます`;
+    }
+  }
+
+  function saveRecord() {
+    const date = document.getElementById('inpDate').value || getTodayStr();
+    const current = document.getElementById('inpCurrent').value;
+    const p2 = document.getElementById('inpP2').value;
+    const p4 = document.getElementById('inpP4').value;
+    const p6 = document.getElementById('inpP6').value;
+    const ans = document.getElementById('inpAns').value;
+    const memo = document.getElementById('inpMemo').value.trim();
+
+    if (recordMode === 'draft') {
+      appData.draft = { date, current, p2, p4, p6, ans, memo };
+      saveData();
+      renderAll();
+      alert('途中経過をメモしたよ！配信ファイト🌸');
+      return;
+    }
+
+    const score = calcEarnedScore(current, p2, p4, p6, ans);
+    const entry = {
+      id: editingId || Date.now().toString(),
+      date,
+      rank: appData.settings.rank, // その日のランクを固定保存（ズレ防止）
+      current: Number(current) || 0,
+      p2: p2 ? Number(p2) : null,
+      p4: p4 ? Number(p4) : null,
+      p6: p6 ? Number(p6) : null,
+      ans: ans ? Number(ans) : null,
+      score,
+      isSkip: false,
+      memo
+    };
+
+    if (editingId) {
+      const idx = appData.records.findIndex(r => r.id === editingId);
+      if (idx !== -1) appData.records[idx] = entry;
+      editingId = null;
+    } else {
+      // 同日があれば上書き確認
+      const existIdx = appData.records.findIndex(r => r.date === date);
+      if (existIdx !== -1) {
+        if (!confirm(`${date} の確定記録がすでにあるよ。上書きする？`)) return;
+        appData.records[existIdx] = entry;
+      } else {
+        appData.records.push(entry);
+      }
+    }
+
+    // 日付降順ソート
+    appData.records.sort((a, b) => b.date.localeCompare(a.date));
+    if (appData.draft && appData.draft.date === date) {
+      appData.draft = null;
+    }
+
+    saveData();
+    renderAll();
+    setRecordMode('draft');
+    alert(`確定記録を保存したよ！（+${score} 獲得 ✨）`);
+  }
+
+  function recordSkipPass() {
+    if (appData.settings.skipCards <= 0) {
+      alert('スキップパスの残数が0枚だよ！設定から確認してね。');
+      return;
+    }
+    const date = document.getElementById('inpDate').value || getTodayStr();
+    if (!confirm(`${date} にスキップパスを1枚使う？（スコア±0・連続維持）`)) return;
+
+    appData.settings.skipCards -= 1;
+    const entry = {
+      id: Date.now().toString(),
+      date,
+      rank: appData.settings.rank,
+      current: 0,
+      p2: null, p4: null, p6: null, ans: null,
+      score: 0,
+      isSkip: true,
+      memo: 'スキップパス使用'
+    };
+
+    const existIdx = appData.records.findIndex(r => r.date === date);
+    if (existIdx !== -1) appData.records[existIdx] = entry;
+    else appData.records.push(entry);
+
+    appData.records.sort((a, b) => b.date.localeCompare(a.date));
+    saveData();
+    renderAll();
+    alert('スキパを記録したよ！ゆっくり休んでね🍵');
+  }
+
+  function editRecord(id) {
+    const rec = appData.records.find(r => r.id === id);
+    if (!rec) return;
+    editingId = id;
+    fillForm(rec);
+    setRecordMode('final');
+    switchTab('record', document.querySelectorAll('.tab-btn')[0]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('この記録を削除してもいい？')) return;
+    appData.records = appData.records.filter(r => r.id !== id);
+    saveData();
+    renderAll();
+  }
+
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+  }
+
+  // 集計期間と累計スコア計算
+  function getCycleStats() {
+    const startStr = appData.settings.periodStart || getTodayStr();
+    const start = new Date(startStr + 'T00:00:00');
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+
+    const endStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+    const today = new Date(getTodayStr() + 'T00:00:00');
+    const diffDays = Math.max(1, Math.min(7, Math.floor((end - today) / 86400000) + 1));
+
+    // 期間内の確定記録合計
+    const inCycle = appData.records.filter(r => r.date >= startStr && r.date <= endStr);
+    const totalScore = inCycle.reduce((sum, r) => sum + (r.score || 0), 0);
+
+    return { startStr, endStr, diffDays, totalScore };
+  }
+
+  // 連続記録日数計算
+  function calcStreak() {
+    if (appData.records.length === 0) return 0;
+    const dates = [...new Set(appData.records.map(r => r.date))].sort((a, b) => b.localeCompare(a));
+    let streak = 1;
+    for (let i = 0; i < dates.length - 1; i++) {
+      const d1 = new Date(dates[i] + 'T00:00:00');
+      const d2 = new Date(dates[i + 1] + 'T00:00:00');
+      const diff = (d1 - d2) / 86400000;
+      if (diff === 1) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  function renderAll() {
+    const s = appData.settings;
+    const todayStr = getTodayStr();
+    document.getElementById('todayDateLabel').textContent = formatJpDate(todayStr);
+    document.getElementById('displayRank').textContent = s.rank;
+
+    const cycle = getCycleStats();
+    document.getElementById('displayScore').textContent = cycle.totalScore;
+    document.getElementById('displayDenom').textContent = `/${s.upScore}`;
+
+    const needKeep = Math.max(0, s.keepScore - cycle.totalScore);
+    const needUp = Math.max(0, s.upScore - cycle.totalScore);
+    if (needUp === 0) {
+      document.getElementById('needText').textContent = '🎉 ランクアップ条件達成！おめでとう！';
+    } else if (needKeep === 0) {
+      document.getElementById('needText').textContent = `✨ キープ確定！あと +${needUp} でランクアップ`;
+    } else {
+      document.getElementById('needText').textContent = `あと +${needKeep} でキープ・+${needUp} でアップ`;
+    }
+
+    const pct = Math.min(100, (cycle.totalScore / s.upScore) * 100);
+    const keepPct = Math.min(100, (s.keepScore / s.upScore) * 100);
+    document.getElementById('progressFill').style.width = `${pct}%`;
+    document.getElementById('keepMarker').style.left = `${keepPct}%`;
+    document.getElementById('keepLabel').textContent = `+${s.keepScore} キープ`;
+    document.getElementById('upLabel').textContent = `+${s.upScore} アップ`;
+
+    document.getElementById('periodBadge').textContent =
+      `📅 集計 ${formatShortDate(cycle.startStr)}〜${formatShortDate(cycle.endStr)} (あと${cycle.diffDays}日)`;
+    document.getElementById('skipBadge').textContent = `🎫 スキパ ${s.skipCards}枚`;
+
+    const streak = calcStreak();
+    document.getElementById('streakBadge').textContent = `🔥 連続記録 ${streak}日`;
+    document.getElementById('streakSummary').textContent = `累計 ${appData.records.length}日・連続 ${streak}日`;
+
+    // 今日のステータス
+    const todayRec = appData.records.find(r => r.date === todayStr);
+    if (todayRec) {
+      document.getElementById('todayStatusLeft').textContent =
+        todayRec.isSkip ? '今日：スキパ使用済み' : `今日：確定済 (+${todayRec.score})`;
+      document.getElementById('todayStatusRight').textContent =
+        todayRec.isSkip ? 'ゆっくり休もう🍵' : `${todayRec.current.toLocaleString()} pt`;
+    } else if (appData.draft && appData.draft.date === todayStr) {
+      document.getElementById('todayStatusLeft').textContent = '今日：配信中メモあり';
+      document.getElementById('todayStatusRight').textContent =
+        `現在 ${(Number(appData.draft.current) || 0).toLocaleString()} pt`;
+    } else {
+      document.getElementById('todayStatusLeft').textContent = '今日：未記録';
+      document.getElementById('todayStatusRight').textContent = '配信で記録しよう ✨';
+    }
+
+    renderCompare();
+    renderHistory();
+  }
+
+  function renderCompare() {
+    const container = document.getElementById('compareList');
+    const currentRank = appData.settings.rank;
+    document.getElementById('compRankNote').textContent = `ランク【${currentRank}】基準で比較`;
+
+    // 現ランクの有効な確定記録（スキパ除く）
+    const sameRankRecs = appData.records.filter(r => r.rank === currentRank && !r.isSkip);
+    if (sameRankRecs.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:20px; font-size:12px; color:var(--text-sub);">
+        ランク【${currentRank}】の確定記録がまだありません。<br>確定記録を保存するとここに比較データが出るよ！
+      </div>`;
+      return;
+    }
+
+    const latest = sameRankRecs[0];
+    const prev = sameRankRecs[1] || null;
+    const recent7 = sameRankRecs.slice(0, 7);
+
+    document.getElementById('compSummaryText').textContent =
+      `最新（${formatShortDate(latest.date)}）のボーダーを、前日や直近${recent7.length}日平均と比べています。`;
+
+    const metrics = [
+      { key: 'p2', label: '+2', tagClass: 'tag-p2' },
+      { key: 'p4', label: '+4', tagClass: 'tag-p4' },
+      { key: 'p6', label: '+6', tagClass: 'tag-p6' },
+      { key: 'ans', label: 'あんすこ', tagClass: 'tag-ans' }
+    ];
+
+    container.innerHTML = metrics.map(m => {
+      const val = latest[m.key];
+      if (!val) {
+        return `<div class="comp-card">
+          <div class="comp-head">
+            <span class="tag ${m.tagClass}">${m.label}</span>
+            <span style="font-size:12px; color:var(--text-sub);">未記録</span>
+          </div>
+        </div>`;
+      }
+
+      let prevHtml = '前日データなし';
+      if (prev && prev[m.key]) {
+        const diff = val - prev[m.key];
+        const pct = Math.round((diff / prev[m.key]) * 100);
+        const cls = diff > 0 ? 'diff-up' : (diff < 0 ? 'diff-down' : '');
+        const arrow = diff > 0 ? `▲${diff.toLocaleString()}pt 高い (+${pct}%)`
+                    : diff < 0 ? `▼${Math.abs(diff).toLocaleString()}pt 低い (${pct}%)` : '同じ';
+        prevHtml = `前日 ${prev[m.key].toLocaleString()}pt <span class="${cls}">${arrow}</span>`;
+      }
+
+      const valid7 = recent7.map(r => r[m.key]).filter(v => typeof v === 'number');
+      let avgHtml = '';
+      if (valid7.length > 0) {
+        const avg = Math.round(valid7.reduce((a, b) => a + b, 0) / valid7.length);
+        const diffAvg = val - avg;
+        const pctAvg = Math.round((diffAvg / avg) * 100);
+        const clsAvg = diffAvg > 0 ? 'diff-up' : (diffAvg < 0 ? 'diff-down' : '');
+        const arrowAvg = diffAvg > 0 ? `▲${diffAvg.toLocaleString()}pt 高い (+${pctAvg}%)`
+                       : diffAvg < 0 ? `▼${Math.abs(diffAvg).toLocaleString()}pt 低い (${pctAvg}%)` : '同じ';
+        avgHtml = `<br>${currentRank}平均 ${avg.toLocaleString()}pt <span class="${clsAvg}">${arrowAvg}</span>`;
+      }
+
+      return `<div class="comp-card">
+        <div class="comp-head">
+          <span class="tag ${m.tagClass}">${m.label}</span>
+          <span class="comp-val">${val.toLocaleString()} pt</span>
+        </div>
+        <div class="comp-sub">${prevHtml}${avgHtml}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    document.getElementById('histCount').textContent = appData.records.length;
+
+    if (appData.records.length === 0) {
+      list.innerHTML = `<div style="text-align:center; padding:24px; font-size:12px; color:var(--text-sub);">
+        まだ履歴がありません 🌸
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = appData.records.map(r => {
+      const tagClass = r.isSkip ? 'tag-skip'
+                     : r.score >= 6 ? 'tag-p6'
+                     : r.score >= 4 ? 'tag-p4'
+                     : r.score >= 2 ? 'tag-p2' : 'tag-p1';
+      const badgeText = r.isSkip ? 'スキパ' : `+${r.score}`;
+      const ptText = r.isSkip ? 'お休み維持' : `${r.current.toLocaleString()} pt`;
+
+      return `<div class="hist-item">
+        <div class="hist-left">
+          <span class="tag ${tagClass}" style="min-width:46px; text-align:center;">${badgeText}</span>
+          <div>
+            <div class="hist-date">${formatJpDate(r.date)}</div>
+            <div class="hist-meta">${ptText} ・ ランク ${r.rank}</div>
+            ${r.memo ? `<div class="hist-memo">📝 ${escapeHtml(r.memo)}</div>` : ''}
+          </div>
+        </div>
+        <div class="hist-actions">
+          ${!r.isSkip ? `<button class="mini-btn" onclick="editRecord('${r.id}')">編集</button>` : ''}
+          <button class="mini-btn del" onclick="deleteRecord('${r.id}')">削除</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  // 設定モーダル
+  function openSettings() {
+    const s = appData.settings;
+    document.getElementById('setRank').value = s.rank;
+    document.getElementById('setSkip').value = s.skipCards;
+    document.getElementById('setKeep').value = s.keepScore;
+    document.getElementById('setUp').value = s.upScore;
+    document.getElementById('setPeriodStart').value = s.periodStart;
+    document.getElementById('setDefaultAns').value = s.defaultAns || '';
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
+  function saveSettings() {
+    appData.settings.rank = document.getElementById('setRank').value;
+    appData.settings.skipCards = Number(document.getElementById('setSkip').value) || 0;
+    appData.settings.keepScore = Number(document.getElementById('setKeep').value) || 12;
+    appData.settings.upScore = Number(document.getElementById('setUp').value) || 18;
+    appData.settings.periodStart = document.getElementById('setPeriodStart').value || getTodayStr();
+    appData.settings.defaultAns = document.getElementById('setDefaultAns').value;
+
+    saveData();
+    renderAll();
+    setRecordMode(recordMode);
+    closeSettings();
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mikushiki-border-${getTodayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (imported && imported.settings && Array.isArray(imported.records)) {
+          appData = imported;
+          saveData();
+          renderAll();
+          closeSettings();
+          alert('バックアップデータを復元したよ！');
+        } else {
+          alert('ファイル形式が正しくないみたい…');
+        }
+      } catch (err) {
+        alert('読み込みに失敗しちゃった…');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  loadData();
+</script>
+</body>
+</html>
